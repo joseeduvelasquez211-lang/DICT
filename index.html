@@ -746,21 +746,27 @@
    * Pronounces text using the selected voice.
    * Returns a Promise that resolves when speaking ends.
    */
-  function speak(text) {
-    return new Promise((resolve) => {
-      speechSynthesis.cancel(); // stop any ongoing speech
-      const utterance = new SpeechSynthesisUtterance(text);
-      const voiceIdx  = parseInt(voiceSelect.value, 10);
-      if (!isNaN(voiceIdx) && voices[voiceIdx]) {
-        utterance.voice = voices[voiceIdx];
-      }
-      utterance.rate   = 0.85;
-      utterance.pitch  = 1;
-      utterance.onend  = resolve;
-      utterance.onerror = resolve; // Resolve even on error to avoid freeze
-      speechSynthesis.speak(utterance);
-    });
-  }
+function speak(text) {
+  return new Promise((resolve) => {
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    // 🔴 FORZAR ESPAÑOL
+    utterance.lang = 'es-ES';
+
+    // Buscar automáticamente una voz en español
+    const vozEspanol = voices.find(v => v.lang.startsWith('es'));
+    if (vozEspanol) utterance.voice = vozEspanol;
+
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+    utterance.onend = resolve;
+    utterance.onerror = resolve;
+
+    speechSynthesis.speak(utterance);
+  });
+}
 
   /* =============================================================
      7. GAME FLOW
